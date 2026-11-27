@@ -1,0 +1,129 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'gutenbr_generation.title'|trans }} | {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% include '@SyliusAdmin/shared/crud/common/sidebar.html.twig' %}
+    <div class="page-wrapper">
+        {% include '@SyliusAdmin/shared/crud/common/navbar.html.twig' %}
+        <main class="page-body">
+            <div class="container-xl">
+                <div class="page-header d-print-none" data-sticky-header>
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h1 class="page-title">{{ 'gutenbr_generation.title'|trans }}</h1>
+                        </div>
+                        <div class="col-auto">
+                            <a class="btn btn-outline-primary" href="{{ path('sylius_admin_gutenbr_attempt_index') }}">{{ 'gutenbr_attempt.title'|trans }}</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title">{{ 'gutenbr_generation.list'|trans }}</h3>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ path('sylius_admin_gutenbr_generation_index', {resource_type: selected_resource_type, channel: selected_channel, service_code: selected_service_code, resource_id: selected_resource_id}) }}" class="btn {{ selected_status == '' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                                {{ 'gutenbr_generation.all_statuses'|trans }}
+                            </a>
+                            {% for status in statuses %}
+                                <a href="{{ path('sylius_admin_gutenbr_generation_index', {status: status.value, resource_type: selected_resource_type, channel: selected_channel, service_code: selected_service_code, resource_id: selected_resource_id}) }}" class="btn {{ selected_status == status.value ? 'btn-primary' : 'btn-outline-secondary' }}">
+                                    {{ ('gutenbr_generation.status.' ~ status.value)|trans }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <form method="get" action="{{ path('sylius_admin_gutenbr_generation_index') }}" class="card-body row g-3 align-items-end">
+                        <input type="hidden" name="status" value="{{ selected_status }}">
+                        <input type="hidden" name="resource_type" value="{{ selected_resource_type }}">
+                        <div class="col-md-3">
+                            <label class="form-label" for="filter-channel">{{ 'gutenbr_generation.channel'|trans }}</label>
+                            <select class="form-select" id="filter-channel" name="channel">
+                                <option value="">{{ 'gutenbr_generation.all_channels'|trans }}</option>
+                                {% for channel in channels %}
+                                    <option value="{{ channel.id }}" {{ selected_channel == channel.id ? 'selected' : '' }}>{{ channel.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="filter-service">{{ 'gutenbr_generation.service'|trans }}</label>
+                            <select class="form-select" id="filter-service" name="service_code">
+                                <option value="">{{ 'gutenbr_generation.all_services'|trans }}</option>
+                                {% for code, name in services %}
+                                    <option value="{{ code }}" {{ selected_service_code == code ? 'selected' : '' }}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="filter-resource">{{ 'gutenbr_generation.resource_id'|trans }}</label>
+                            <input class="form-control" id="filter-resource" type="number" min="1" name="resource_id" value="{{ selected_resource_id }}">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary" type="submit">{{ 'gutenbr_generation.filter'|trans }}</button>
+                            <a class="btn btn-outline-secondary" href="{{ path('sylius_admin_gutenbr_generation_index') }}">{{ 'gutenbr_generation.reset_filters'|trans }}</a>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>{{ 'gutenbr_generation.created_at'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.channel'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.resource_type'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.resource_id'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.locale'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.service_code'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.status_label'|trans }}</th>
+                                    <th>{{ 'gutenbr_generation.cost'|trans }}</th>
+                                    <th class="w-1">{{ 'gutenbr_generation.actions'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for generation in generations %}
+                                    <tr>
+                                        <td><strong>{{ generation.id }}</strong></td>
+                                        <td>{{ generation.createdAt|date('Y-m-d H:i:s') }}</td>
+                                        <td>{{ generation.channel ? generation.channel.name : '-' }}</td>
+                                        <td><span class="badge bg-secondary text-white">{{ generation.resourceType }}</span></td>
+                                        <td>{{ generation.resourceId }}</td>
+                                        <td>{{ generation.locale }} ({{ generation.lang }})</td>
+                                        <td><code>{{ generation.serviceCode }}</code></td>
+                                        <td>
+                                            {% set statusValue = generation.status.value %}
+                                            {% if statusValue == 'pending' %}
+                                                <span class="badge bg-warning text-dark">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% elseif statusValue == 'generated' %}
+                                                <span class="badge bg-info text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% elseif statusValue == 'accepted' %}
+                                                <span class="badge bg-primary text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% elseif statusValue == 'applied' %}
+                                                <span class="badge bg-success text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% elseif statusValue == 'rejected' %}
+                                                <span class="badge bg-dark text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% elseif statusValue == 'failed' %}
+                                                <span class="badge bg-danger text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary text-white">{{ statusValue }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ generation.cost is not null ? generation.cost : '-' }}</td>
+                                        <td>
+                                            <a class="btn btn-sm btn-outline-primary" href="{{ path('sylius_admin_gutenbr_generation_show', {id: generation.id}) }}">
+                                                {{ 'gutenbr_generation.view'|trans }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted py-4">{{ 'gutenbr_generation.no_generations'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+{% endblock %}

@@ -1,93 +1,104 @@
-# SyliusGutenbrPlugin
+# Sylius Gutenbr Plugin
 
+Plugin Sylius pour Gutenbr / SEO. Ce dépôt fournit le socle Symfony/Sylius du plugin ; il ne contient pas encore de fonctionnalité SEO métier.
 
+## Compatibilité
 
-## Getting started
+Le plugin cible PHP `^8.2` et Sylius `^2.0`. La version de Symfony effectivement installée dépend de la version de Sylius et des contraintes de l’application hôte. L’application de test utilise le paquet de développement `sylius/test-application`, actuellement distribué en versions alpha.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Installation dans une application Sylius
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Lorsque le paquet est publié dans un dépôt Composer accessible, installez-le :
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/tbreton/syliusgutenbrplugin.git
-git branch -M main
-git push -uf origin main
+```bash
+composer require tbreton/sylius-gutenbr-plugin
 ```
 
-## Integrate with your tools
+Enregistrez ensuite le bundle dans `config/bundles.php` de l’application :
 
-* [Set up project integrations](https://gitlab.com/tbreton/syliusgutenbrplugin/-/settings/integrations)
+```php
+return [
+    // ...
+    SyliusGutenbrPlugin\SyliusGutenbrPlugin::class => ['all' => true],
+];
+```
 
-## Collaborate with your team
+Le bundle charge `config/services.yaml` et rend les services du namespace du plugin disponibles pour l’autowiring et l’autoconfiguration.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Dans l’édition d’un produit, le plugin remplace le template Sylius par défaut de la section **Translations** pour y ajouter le bouton **Rédiger avec Gutenbr**. Cette modification est limitée au hook de l’édition : elle préserve une surcharge personnalisée ou une désactivation déjà configurée, et ne modifie pas la création de produit. Si l’application hôte fournit son propre template pour cette section, celui-ci doit intégrer le bouton ou utiliser `@SyliusGutenbrPlugin/admin/product/translations.html.twig`. Après la mise à jour du plugin, videz le cache Symfony de l’environnement concerné (`php bin/console cache:clear --env=prod`).
 
-## Test and Deploy
+Pour ajouter l’écran de gestion dans l’administration Sylius, importez ses routes dans `config/routes.yaml` de l’application hôte :
 
-Use the built-in continuous integration in GitLab.
+```yaml
+gutenbr_plugin_admin:
+    resource: '@SyliusGutenbrPlugin/config/routes.yaml'
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+La rubrique **Configuration Gutenbr** permet de créer, modifier et supprimer une configuration par canal. Dans l’édition, **Ajouter une locale** récupère les langues Gutenbr et permet d’ajouter une correspondance à partir des locales Sylius configurées ; **Mettre à jour les services Gutenbr** récupère pour chaque service son nom, sa catégorie et ses définitions de champs, conserve l’état d’activation des services déjà configurés et ajoute les nouveaux services activés par défaut, sans modifier les cibles existantes. La catégorie est stockée dans le JSON du service sous sa forme API (`{ "code": "product", "name": "Product" }`), avec ses propriétés additionnelles éventuelles ; les anciennes catégories au format chaîne restent prises en charge. Cette action alimente le formulaire sans l’enregistrer : vérifiez le JSON puis utilisez **Enregistrer**. Les services que vous souhaitez désactiver ensuite peuvent l’être directement dans le JSON. Dans la modale **Rédiger avec Gutenbr** d’un produit, seuls les services activés des catégories `product` et `seo` sont proposés, à partir de `category.code`. Les anciennes configurations doivent être mises à jour et enregistrées pour mettre en cache leurs catégories et apparaître dans cette liste. La clé API est chiffrée avec Sodium avant son stockage et n’est jamais réaffichée ; lors d’une modification, laissez le champ vide pour conserver la clé existante. Le chiffrement dérive sa clé de `APP_SECRET` (`kernel.secret`) : conservez ce secret de manière sécurisée et stable, car sa rotation rend les clés déjà enregistrées indéchiffrables sans ré-enregistrement ou migration préalable.
 
-***
+La modale **Rédiger avec Gutenbr** lit le JSON des services activés (`enabled: true`), les trie par clé et affiche la propriété `name` ; les services sans nom ne sont pas ajoutés à la liste, et un message unique indique comment les compléter. Elle lit les définitions de champs depuis le JSON enregistré pour le canal du produit, sans nouvel appel Gutenbr lors de la sélection. Les champs `lang` et `language` proposent les correspondances de langues enregistrées pour le canal ; configurez et enregistrez au moins une correspondance avant de générer. Les champs nommés `image` ou `images`, ou déclarés de type `image`/`file`, sont affichés comme sélecteurs de fichier ; un fichier choisi est encodé en URL de données et envoyé comme chaîne dans le JSON de génération, tandis qu’un champ fichier vide est omis. L’API Gutenbr doit accepter ce format dans la valeur du champ ; les images encodées augmentent la taille de la requête et restent soumises aux limites de taille du navigateur, du serveur et de l’API. Si un nom est indisponible, synchronisez les services du canal puis enregistrez la configuration, ou renseignez directement la propriété `name` dans le JSON. Si aucun service nommé n’est proposé, ou si une ancienne configuration ne contient pas les champs en cache, ouvrez **Configuration Gutenbr**, mettez à jour les services du canal concerné, puis enregistrez la configuration. En cas d’échec de génération, le message distingue maintenant une clé API refusée, un service inconnu, une limitation temporaire, des champs refusés ou une indisponibilité de l’API ; suivez l’indication affichée au lieu de synchroniser systématiquement les services. Si le produit est associé à plusieurs canaux configurés, choisissez d’abord le canal voulu. Une rédaction réussie est enregistrée dans **Générations Gutenbr** avec ses données d’entrée (y compris les images), sa réponse et la locale sélectionnée. Le résultat est affiché dans la modale et n’est pas appliqué automatiquement au produit. Si l’enregistrement échoue, copiez le résultat affiché et vérifiez la base avant de recommencer ; les échecs de l’API ne créent pas de génération.
 
-# Editing this README
+Pendant la préparation et l’appel de génération, un overlay bloque les interactions et empêche la fermeture de la modale. À la fin de la requête, la modale se ferme et une notification fixe, fermable et accessible indique la réussite, l’échec ou l’échec d’enregistrement, même après défilement ou changement d’onglet. Fermer la notification ne supprime pas le résultat ; une génération suivante réaffiche sa notification. Les erreurs de saisie locales laissent la modale ouverte pour correction. Les champs déclarés `required: true` affichent un astérisque.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Pour une erreur de génération Gutenbr, la notification affichée après la fermeture de la modale indique le statut HTTP lorsqu’il est disponible, sans exposer la réponse brute de l’API. Seules les erreurs structurées qui identifient les champs sont présentées comme des erreurs de saisie ; une réponse générique comme `An error occurred during generation.` ne permet pas au plugin d’en connaître la cause interne. Vérifiez aussi que le sujet correspond au secteur d’activité et ajoutez des précisions utiles, par exemple la marque ou des mots-clés pertinents. Si l’échec persiste, transmettez au support Gutenbr le code du service et, s’il est affiché, le statut HTTP ; évitez les essais répétés qui pourraient consommer des crédits.
 
-## Suggestions for a good README
+Le coût n’est enregistré dans l’historique que si le coût réel de Gutenbr est trouvé sur une seule rédaction correspondant exactement au service, aux réponses et à la date de la génération. Si l’historique est indisponible, incomplet, ambigu ou contient un coût invalide, le coût reste vide plutôt que d’être estimé ou attribué à tort ; il apparaît dans les écrans **Générations Gutenbr** lorsqu’il a pu être confirmé.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Tentatives, limites et réconciliation
 
-## Name
-Choose a self-explaining name for your project.
+Le journal des tentatives est accessible depuis **Générations Gutenbr** aux administrateurs. Il comprend les tentatives sans génération liée, notamment celles au statut `unknown` : ce statut ne prouve ni l’échec ni l’absence de facturation. Une tentative peut être encore en cours ou son résultat avoir été perdu après l’appel.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Avant une nouvelle action, notez la clé, la date, le canal, le service et la ressource ou le brouillon, puis vérifiez l’historique et le solde Gutenbr et, si nécessaire, contactez son support. Comparez les éléments disponibles sans supposer qu’une correspondance est certaine ; en cas de doute, attendez ou demandez une vérification. Ne relancez pas automatiquement et ne modifiez pas directement les statuts en base pour masquer une incertitude.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Le quota local compte les tentatives réservées par administrateur et canal, quel que soit leur statut. Les paramètres Symfony `sylius_gutenbr.attempt_limit` et `sylius_gutenbr.attempt_window_seconds` valent respectivement 10 et 60 par défaut ; surchargez-les dans la configuration de l’application avec des entiers positifs selon vos besoins. Ce quota local ne remplace pas les limites ou quotas de Gutenbr.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Les métadonnées des tentatives et, en cas de succès, leur réponse sont stockées en base ; les générations conservent aussi leurs données d’entrée et réponses. Protégez les accès et sauvegardes et définissez une politique de conservation adaptée aux données traitées. La clé de tentative empêche localement la réutilisation d’une même clé, mais ne garantit pas l’idempotence chez Gutenbr ni l’absence de double facturation, notamment avec une nouvelle clé.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Diagnostic de l’ancienne migration
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+La migration `SyliusGutenbrPlugin\Migrations\Version20261113083040` n’est plus distribuée. Son absence ne prouve pas qu’elle n’a pas été exécutée sur une installation existante. Ne réexécutez pas cette migration et ne supprimez pas sa ligne de suivi pour masquer son historique.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Avant toute intervention, sauvegardez la base et consultez la table de suivi Doctrine configurée par l’application (habituellement `doctrine_migration_versions`) pour rechercher cette version. Comparez également les définitions et index des tables de paiement Sylius et de `messenger_messages` avec le schéma attendu pour les versions et migrations propres à votre application, par exemple avec `SHOW CREATE TABLE` et `SHOW INDEX`. Une ligne absente ne garantit pas non plus qu’aucune modification partielle n’a été effectuée.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Si une différence est confirmée, faites établir par le responsable de l’application une correction ciblée selon son schéma attendu, après vérification des données et essai sur une copie de la base. N’appliquez pas aveuglément une migration inverse : les index et contraintes peuvent avoir évolué indépendamment. Le plugin ne répare pas automatiquement les tables de l’hôte.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Application Sylius de test
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+L’application suit la structure de [Sylius/PluginSkeleton](https://github.com/Sylius/PluginSkeleton) : la configuration propre au plugin se trouve dans `tests/TestApplication` et le répertoire public dans `vendor/sylius/test-application/public`.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Prérequis : PHP avec les extensions `intl`, `gd`, `pdo_mysql` et `zip`, Composer, Docker Compose, Node.js 22 ou plus récent et Yarn 1.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Depuis la racine du projet, installez les dépendances et initialisez la boutique de démonstration :
 
-## License
-For open source projects, say how it is licensed.
+```bash
+composer install
+docker compose -f compose.test-app.yaml up -d --wait database
+php -d memory_limit=512M vendor/bin/console doctrine:database:create --if-not-exists --env=dev --no-interaction
+php -d memory_limit=512M vendor/bin/console doctrine:migrations:migrate --env=dev --no-interaction
+php -d memory_limit=512M vendor/bin/console sylius:fixtures:load --env=dev --no-interaction
+(cd vendor/sylius/test-application && yarn install --non-interactive && yarn build)
+php -d memory_limit=512M vendor/bin/console assets:install --env=dev --no-interaction
+php -d memory_limit=512M -S 127.0.0.1:8089 -t vendor/sylius/test-application/public
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+La boutique est accessible sur <http://127.0.0.1:8089/> et l’administration sur <http://127.0.0.1:8089/admin/login>, avec l’identifiant `sylius` et le mot de passe `sylius` fournis par les fixtures.
+
+La base Docker est accessible uniquement sur `127.0.0.1:13306`, avec `root` / `root` pour le développement local. Les bases `sylius_gutenbr_dev` et `sylius_gutenbr_test` sont distinctes. Pour utiliser une autre base, définissez `DATABASE_URL` dans `tests/TestApplication/.env.local` ; n’utilisez jamais ces identifiants ni les fixtures sur une base de production.
+
+## Tests et qualité
+
+Pour préparer la base de test séparée, puis exécuter les vérifications :
+
+```bash
+php -d memory_limit=512M vendor/bin/console doctrine:database:create --if-not-exists --env=test --no-interaction
+php -d memory_limit=512M vendor/bin/console doctrine:migrations:migrate --env=test --no-interaction
+composer test
+composer analyse
+composer lint
+```
+
+Les tests vérifient l’extension du bundle et démarrent le noyau Sylius avec les routes de la boutique. La CI GitLab exécute également ces vérifications. Pour arrêter la base sans supprimer ses données : `docker compose -f compose.test-app.yaml stop database`.
+
+## Licence
+
+Ce plugin est distribué sous licence MIT.

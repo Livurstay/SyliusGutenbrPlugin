@@ -1,0 +1,157 @@
+gutenbr_config:
+    title: Gutenbr configurations
+    menu: Gutenbr configuration
+    create: Add configuration
+    create_title: Add Gutenbr configuration
+    update_title: Edit Gutenbr configuration
+    channel: Channel
+    channel_already_configured: This channel already has a Gutenbr configuration.
+    api_key: Gutenbr API key
+    api_key_help: Leave this field blank to keep the current key when editing.
+    api_key_configured: Configured
+    api_key_missing: Not configured
+    balance: Balance
+    credits: credits
+    balance_error: Balance error
+    balance_unavailable: Unavailable
+    default_writer_code: Default writer code
+    locale_map: Locale mapping (JSON)
+    locale_map_help: JSON object mapping Sylius locales to Gutenbr language codes.
+    services: Services (JSON)
+    services_help: JSON object; each entry stores enabled, target, and cached Gutenbr service name, cost, and field definitions after updating services.
+    brand_source: Brand source (JSON)
+    brand_source_help: JSON object describing where to read the brand from.
+    auto_apply: Automatically apply generated content
+    enabled: Enabled
+    actions: Actions
+    yes: Yes
+    no: No
+    edit: Edit
+    delete: Delete
+    confirm_delete: Delete this Gutenbr configuration?
+    no_configurations: No Gutenbr configuration has been created yet.
+    cancel: Cancel
+    save: Save
+    add_locale: Add a locale
+    update_services: Update Gutenbr services
+    add_locale_title: Add a locale mapping
+    locale: Sylius locale
+    language: Gutenbr language
+    select_locale: Select a locale
+    select_language: Select a Gutenbr language
+    add: Add
+    api_error: Unable to retrieve Gutenbr data. Check the configuration and try again.
+    api_key_missing_error: Save a Gutenbr API key before using this action.
+    invalid_locale_map_json: The locale JSON must be a valid object with string values.
+    invalid_services_json: The services JSON must be a valid object with enabled (boolean) and target (string or null) for each service.
+    locale_already_configured: This locale is already configured and was not changed.
+    no_languages: No Gutenbr languages are available for this API key.
+    services_updated: Gutenbr services were updated and enabled. Review the JSON and save the configuration.
+    services_up_to_date: All Gutenbr services are already present and enabled. Review the JSON and save if needed.
+    no_services: No Gutenbr services are available for this API key.
+
+gutenbr_generation:
+    title: Gutenbr generations
+    menu: Gutenbr Generations
+    list: Generation list
+    show_title: Generation #%id%
+    all_statuses: All statuses
+    status_label: Status
+    created_at: Created at
+    generated_at: Generated at
+    applied_at: Applied at
+    channel: Channel
+    resource_type: Resource type
+    all_channels: All channels
+    service: Service
+    all_services: All services
+    channel_id: Channel ID
+    filter: Filter
+    reset_filters: Reset
+    resource_id: Resource ID
+    locale: Locale
+    lang: Language
+    service_code: Service code
+    writer_code: Writer code
+    cost: Cost
+    attempts: Attempts
+    job_id: Job ID
+    batch_id: Batch ID
+    actions: Actions
+    view: View
+    details: Generation details
+    back_to_list: Back to list
+    error_title: Error message
+    responses: Generated results
+    response_number: Response #%number%
+    input_payload: Input payload
+    raw_response: Raw API response
+    no_generations: No Gutenbr generation found.
+    history_error: Unable to load Gutenbr generations. Please try again.
+    no_responses: This generation has no responses.
+    copy: Copy
+    copied: Copied
+    copy_error: Unable to copy the response.
+    status:
+        pending: Pending
+        generated: Generated
+        accepted: Accepted
+        applied: Applied
+        rejected: Rejected
+        failed: Failed
+
+gutenbr_attempt:
+    title: Gutenbr attempt log
+    warning: An unknown attempt may have been billed. Check the log and Gutenbr history before taking another action.
+    key: Attempt key
+    finished_at: Finished at
+    admin: Administrator ID
+    draft: Draft ID
+    error: Error
+    generation: Generation
+    empty: No attempts recorded.
+    status:
+        unknown: Unknown
+        succeeded: Succeeded
+        failed: Failed
+
+gutenbr_writer:
+    button: Write with Gutenbr
+    history_button: Gutenbr Generations
+    modal_title: Write with Gutenbr
+    credits_remaining: Credits remaining
+    service_cost: Cost
+    channel: Channel
+    select_channel: Select a channel
+    service: Gutenbr service
+    select_service: Select a service
+    service_name_missing: Some enabled services have no name. Sync the channel's services and save, or fill in their name property in the JSON.
+    no_configuration: No channel assigned to this product has an enabled Gutenbr configuration.
+    api_error: Unable to load Gutenbr services. Check the configuration and try again.
+    no_services: No enabled service is available for this channel. In Gutenbr configuration, sync services for this channel and save the configuration.
+    fields_manual: These fields could not be displayed automatically. Review their description below and enter the values as JSON.
+    values_label: Field values (JSON)
+    fields_missing: This service has no cached field definition. Update Gutenbr services in the channel configuration, save, then select the service again.
+    generate: Generate
+    generation_duplicate: This attempt is already recorded. Check the log before taking another action.
+    generation_uncertain: The result is uncertain and may already have been billed. Check the log and reconcile with Gutenbr before taking another action.
+    generation_storage_error: The attempt could not be recorded; the Gutenbr call was refused.
+    new_attempt: New action
+    new_attempt_confirm: An uncertain attempt may already have been billed. Check the log first before confirming a new action.
+    generation_error: Writing failed. Check the channel configuration and try again.
+    generation_authentication_error: Gutenbr rejected authentication. Check the API key in the channel configuration.
+    generation_service_error: Gutenbr does not recognize this service. Update the channel services and save the configuration.
+    generation_rate_limit_error: Gutenbr is temporarily rate-limiting writing requests. Wait before trying again.
+    generation_invalid_fields_error: Gutenbr did not accept the submitted fields. Check the required fields and values expected by this service.
+    generation_api_error: The exact cause of the Gutenbr failure is unknown. Also check that the subject fits your industry and add useful details such as the brand or relevant keywords. If the failure persists, give support the service code and the HTTP status, if shown; avoid repeated attempts to prevent unnecessary credit usage.
+    generation_success: Writing succeeded. The result is displayed below.
+    loading: Generating…
+    dismiss_notification: Dismiss this notification
+    persistence_error: Writing succeeded but could not be saved to the history. The result remains displayed below; check the database before trying again.
+    select_language: Select a language.
+    select_destination: Choose Product or Category.
+    destination_product: Product
+    destination_category: Category
+    no_languages: Configure at least one language mapping for this channel in Gutenbr configuration, then save.
+    invalid_values: Enter field values as a valid JSON object.
+    field_description: Description

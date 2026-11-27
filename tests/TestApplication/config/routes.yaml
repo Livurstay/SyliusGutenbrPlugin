@@ -1,0 +1,2 @@
+gutenbr_plugin_admin:
+    resource: ../../../config/routes.yaml

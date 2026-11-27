@@ -1,0 +1,773 @@
+{% import '@SyliusAdmin/shared/helper/translations.html.twig' as translations %}
+
+{% set resource_type = gutenbr_resource_type|default('product') %}
+{% set form = hookable_metadata.context.form %}
+{% set prefixes = hookable_metadata.prefixes %}
+{% set resource_id = hookable_metadata.context.resource.id|default(null) %}
+{% set draft_id = app.request.request.get('_gutenbr_draft_id')|default('') %}
+{% set is_draft = resource_id is null %}
+{% set modal_key = resource_id is null ? resource_type ~ '-new' : (resource_type == 'product' ? resource_id : resource_type ~ '-' ~ resource_id) %}
+{% set modal_id = 'gutenbr-writing-modal-' ~ modal_key %}
+
+{% if is_draft %}
+    {% set history_url = path('sylius_admin_gutenbr_generation_draft_history', {resourceType: resource_type}) %}
+    {% set services_url = path('sylius_admin_gutenbr_resource_draft_services_index', {resourceType: resource_type}) %}
+    {% set service_url_template = path('sylius_admin_gutenbr_resource_draft_services_show', {resourceType: resource_type, serviceCode: '__service_code__'}) %}
+    {% set generation_url_template = path('sylius_admin_gutenbr_resource_draft_services_generate', {resourceType: resource_type, serviceCode: '__service_code__'}) %}
+    {% set csrf_token_value = csrf_token('gutenbr_generate_draft_' ~ resource_type) %}
+{% elseif resource_type == 'product' %}
+    {% set history_url = path('sylius_admin_gutenbr_generation_product_history', {productId: resource_id}) %}
+    {% set services_url = path('sylius_admin_gutenbr_product_services_index', {productId: resource_id}) %}
+    {% set service_url_template = path('sylius_admin_gutenbr_product_services_show', {productId: resource_id, serviceCode: '__service_code__'}) %}
+    {% set generation_url_template = path('sylius_admin_gutenbr_product_services_generate', {productId: resource_id, serviceCode: '__service_code__'}) %}
+    {% set csrf_token_value = csrf_token('gutenbr_generate' ~ resource_id) %}
+{% else %}
+    {% set history_url = path('sylius_admin_gutenbr_generation_resource_history', {resourceType: resource_type, resourceId: resource_id}) %}
+    {% set services_url = path('sylius_admin_gutenbr_resource_services_index', {resourceType: resource_type, resourceId: resource_id}) %}
+    {% set service_url_template = path('sylius_admin_gutenbr_resource_services_show', {resourceType: resource_type, resourceId: resource_id, serviceCode: '__service_code__'}) %}
+    {% set generation_url_template = path('sylius_admin_gutenbr_resource_services_generate', {resourceType: resource_type, resourceId: resource_id, serviceCode: '__service_code__'}) %}
+    {% set csrf_token_value = csrf_token('gutenbr_generate' ~ resource_type ~ resource_id) %}
+{% endif %}
+
+{% if resource_type == 'product' %}
+<div class="tab-pane {% if hookable_metadata.configuration.active|default(false) %}show active{% endif %}" id="product-translations" role="tabpanel" tabindex="0">
+{% endif %}
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="card-title mb-0">
+                {{ 'sylius.ui.translations'|trans }}
+            </h2>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary" data-live-ignore data-bs-toggle="modal" data-bs-target="#{{ modal_id }}">
+                    {{ 'gutenbr_writer.button'|trans }}
+                </button>
+                <div class="dropdown" data-gutenbr-history data-live-ignore data-url="{{ history_url }}"
+                     data-empty="{{ 'gutenbr_generation.no_generations'|trans }}" data-error="{{ 'gutenbr_generation.history_error'|trans }}"
+                     data-no-responses="{{ 'gutenbr_generation.no_responses'|trans }}" data-copy="{{ 'gutenbr_generation.copy'|trans }}"
+                     data-copied="{{ 'gutenbr_generation.copied'|trans }}" data-copy-error="{{ 'gutenbr_generation.copy_error'|trans }}">
+                    <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ 'gutenbr_writer.history_button'|trans }}</button>
+                    <div class="dropdown-menu dropdown-menu-end" style="max-height: 20rem; overflow-y: auto" data-gutenbr-history-list></div>
+                </div>
+            </div>
+        </div>
+        {% if is_draft %}<input type="hidden" name="_gutenbr_draft_id" id="{{ modal_id }}-draft-id" value="{{ draft_id }}" data-gutenbr-draft-input data-live-ignore>{% endif %}
+        <div>
+            {{ translations.with_hook(form.translations, prefixes, null, {accordion_id: resource_type ~ '-translations', accordion_flush: true}) }}
+        </div>
+    </div>
+{% if resource_type == 'product' %}
+</div>
+{% endif %}
+
+<div class="modal fade" id="{{ modal_id }}-history" tabindex="-1" aria-labelledby="{{ modal_id }}-history-title" aria-hidden="true" data-live-ignore>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="{{ modal_id }}-history-title">{{ 'gutenbr_generation.responses'|trans }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'sylius.ui.close'|trans }}"></button>
+            </div>
+            <div class="modal-body" data-gutenbr-history-responses></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1" aria-labelledby="{{ modal_id }}-title" aria-hidden="true"
+     data-live-ignore
+     data-services-url="{{ services_url }}"
+     data-service-url-template="{{ service_url_template }}"
+     data-generation-url-template="{{ generation_url_template }}"
+     data-csrf-token="{{ csrf_token_value }}"
+     data-resource-type="{{ resource_type }}"
+     data-draft-id="{{ is_draft ? draft_id : '' }}"
+     data-draft-input-id="{{ is_draft ? modal_id ~ '-draft-id' : '' }}"
+     data-no-configuration="{{ 'gutenbr_writer.no_configuration'|trans }}"
+     data-api-error="{{ 'gutenbr_writer.api_error'|trans }}"
+     data-no-services="{{ 'gutenbr_writer.no_services'|trans }}"
+     data-fields-missing="{{ 'gutenbr_writer.fields_missing'|trans }}"
+     data-generation-error="{{ 'gutenbr_writer.generation_error'|trans }}"
+     data-generation-authentication-error="{{ 'gutenbr_writer.generation_authentication_error'|trans }}"
+     data-generation-service-error="{{ 'gutenbr_writer.generation_service_error'|trans }}"
+     data-generation-rate-limit-error="{{ 'gutenbr_writer.generation_rate_limit_error'|trans }}"
+     data-generation-invalid-fields-error="{{ 'gutenbr_writer.generation_invalid_fields_error'|trans }}"
+     data-generation-api-error="{{ 'gutenbr_writer.generation_api_error'|trans }}"
+     data-generation-duplicate="{{ 'gutenbr_writer.generation_duplicate'|trans }}"
+     data-generation-uncertain="{{ 'gutenbr_writer.generation_uncertain'|trans }}"
+     data-generation-storage-error="{{ 'gutenbr_writer.generation_storage_error'|trans }}"
+     data-new-attempt-confirm="{{ 'gutenbr_writer.new_attempt_confirm'|trans }}"
+     data-generation-success="{{ 'gutenbr_writer.generation_success'|trans }}"
+     data-persistence-error="{{ 'gutenbr_writer.persistence_error'|trans }}"
+     data-select-language="{{ 'gutenbr_writer.select_language'|trans }}"
+     data-select-destination="{{ 'gutenbr_writer.select_destination'|trans }}"
+     data-no-languages="{{ 'gutenbr_writer.no_languages'|trans }}"
+     data-destination-product="{{ 'gutenbr_writer.destination_product'|trans }}"
+     data-destination-category="{{ 'gutenbr_writer.destination_category'|trans }}"
+     data-service-name-missing="{{ 'gutenbr_writer.service_name_missing'|trans }}"
+     data-invalid-values="{{ 'gutenbr_writer.invalid_values'|trans }}"
+     data-service-placeholder="{{ 'gutenbr_writer.select_service'|trans }}"
+     data-channel-placeholder="{{ 'gutenbr_writer.select_channel'|trans }}"
+     data-credits-remaining-label="{{ 'gutenbr_writer.credits_remaining'|trans }}"
+     data-service-cost-label="{{ 'gutenbr_writer.service_cost'|trans }}"
+     data-fields-manual="{{ 'gutenbr_writer.fields_manual'|trans }}"
+     data-values-label="{{ 'gutenbr_writer.values_label'|trans }}">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="{{ modal_id }}-title" data-gutenbr-modal-title>{{ 'gutenbr_writer.modal_title'|trans }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'sylius.ui.close'|trans }}"></button>
+            </div>
+            <div class="modal-body" role="form" aria-label="{{ 'gutenbr_writer.modal_title'|trans }}">
+                <div class="alert alert-danger d-none" role="alert" data-gutenbr-error></div>
+                <div class="mb-3 d-none" data-gutenbr-channel-wrapper>
+                    <label class="form-label" for="{{ modal_id }}-channel">{{ 'gutenbr_writer.channel'|trans }}</label>
+                    <select class="form-select" id="{{ modal_id }}-channel" data-gutenbr-channel>
+                        <option value="">{{ 'gutenbr_writer.select_channel'|trans }}</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="{{ modal_id }}-service">{{ 'gutenbr_writer.service'|trans }}</label>
+                    <select class="form-select" id="{{ modal_id }}-service" data-gutenbr-service disabled>
+                        <option value="">{{ 'gutenbr_writer.select_service'|trans }}</option>
+                    </select>
+                    <div class="alert alert-warning d-none mt-2" role="status" data-gutenbr-service-name-warning></div>
+                </div>
+                <div data-gutenbr-fields></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-warning" data-gutenbr-new-attempt>{{ 'gutenbr_writer.new_attempt'|trans }}</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'sylius.ui.cancel'|trans }}</button>
+                <button type="button" class="btn btn-primary" data-gutenbr-generate disabled>{{ 'gutenbr_writer.generate'|trans }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="{{ modal_id }}-notification" class="alert d-none d-flex align-items-center justify-content-between gap-3 position-fixed top-0 end-0 m-3 shadow" style="z-index: 1060; width: min(32rem, calc(100vw - 2rem)); background-color: var(--tblr-bg-surface, #fff); background-color: color-mix(in srgb, var(--tblr-alert-color) 5%, var(--tblr-bg-surface, #fff));" role="status" aria-live="polite" aria-atomic="true" data-gutenbr-notification data-live-ignore>
+    <span data-gutenbr-notification-message></span>
+    <button type="button" class="btn-close flex-shrink-0" aria-label="{{ 'gutenbr_writer.dismiss_notification'|trans }}" data-gutenbr-dismiss-notification></button>
+</div>
+<pre id="{{ modal_id }}-result" class="small bg-light p-2 d-none" aria-live="polite" data-gutenbr-page-result data-live-ignore></pre>
+<div id="{{ modal_id }}-loading" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none align-items-center justify-content-center" style="z-index: 2000;" role="status" aria-live="assertive" aria-hidden="true" data-gutenbr-loading data-live-ignore>
+    <div class="text-center text-white">
+        <span class="spinner-border" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ 'gutenbr_writer.loading'|trans }}</span>
+        <div>{{ 'gutenbr_writer.loading'|trans }}</div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = document.getElementById({{ modal_id|json_encode|raw }});
+        if (!modal) {
+            return;
+        }
+        const requestKeyStorage = `gutenbr-request-${modal.id}`;
+
+        if (modal.dataset.draftInputId !== '') {
+            const draftInput = document.getElementById(modal.dataset.draftInputId);
+            if (draftInput) {
+                modal.dataset.draftId = draftInput.value || Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+                draftInput.value = modal.dataset.draftId;
+            }
+        }
+
+        const channelSelect = modal.querySelector('[data-gutenbr-channel]');
+        const channelWrapper = modal.querySelector('[data-gutenbr-channel-wrapper]');
+        const modalTitle = modal.querySelector('[data-gutenbr-modal-title]');
+        const defaultModalTitle = modalTitle?.textContent ?? '';
+        const serviceSelect = modal.querySelector('[data-gutenbr-service]');
+        const serviceNameWarning = modal.querySelector('[data-gutenbr-service-name-warning]');
+        const fieldsContainer = modal.querySelector('[data-gutenbr-fields]');
+        const errorContainer = modal.querySelector('[data-gutenbr-error]');
+        const notification = document.getElementById(`${modal.id}-notification`);
+        const notificationMessage = notification.querySelector('[data-gutenbr-notification-message]');
+        const dismissNotification = notification.querySelector('[data-gutenbr-dismiss-notification]');
+        const pageResult = document.getElementById(`${modal.id}-result`);
+        const loadingOverlay = document.getElementById(`${modal.id}-loading`);
+        const generateButton = modal.querySelector('[data-gutenbr-generate]');
+        const history = document.querySelector('[data-gutenbr-history]');
+        const historyList = history.querySelector('[data-gutenbr-history-list]');
+        const historyModal = document.getElementById(`${modal.id}-history`);
+        const historyResponses = historyModal.querySelector('[data-gutenbr-history-responses]');
+        let historyRequest = 0;
+        let servicesRequest = 0;
+        let fieldsRequest = 0;
+        let fieldsReady = false;
+        let fieldsServiceCode = null;
+        let fieldsChannelCode = null;
+        const responseTags = new Set(['A', 'BLOCKQUOTE', 'BR', 'CODE', 'DIV', 'EM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'HR', 'I', 'LI', 'OL', 'P', 'PRE', 'S', 'SPAN', 'STRONG', 'TABLE', 'TBODY', 'TD', 'TH', 'THEAD', 'TR', 'U', 'UL']);
+        const discardedResponseTags = new Set(['IFRAME', 'MATH', 'NOSCRIPT', 'OBJECT', 'SCRIPT', 'STYLE', 'SVG', 'TEMPLATE']);
+
+        const appendSafeResponse = (source, target) => {
+            for (const child of source.childNodes) {
+                if (child.nodeType === 3) {
+                    target.append(document.createTextNode(child.nodeValue));
+                    continue;
+                }
+                if (child.nodeType !== 1 || discardedResponseTags.has(child.tagName)) continue;
+                if (responseTags.has(child.tagName)) {
+                    const safeElement = document.createElement(child.tagName.toLowerCase());
+                    appendSafeResponse(child, safeElement);
+                    target.append(safeElement);
+                    continue;
+                }
+                appendSafeResponse(child, target);
+            }
+        };
+
+        const normalizeCopiedText = (value) => value
+            .replace(/\r\n?/g, '\n')
+            .replace(/[ \t]*\n[ \t]*/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .replace(/^\n+|\n+$/g, '');
+
+        history.addEventListener('show.bs.dropdown', async () => {
+            const request = ++historyRequest;
+            historyList.replaceChildren();
+            try {
+                const historyUrl = new URL(history.dataset.url, window.location.origin);
+                if (modal.dataset.draftId) historyUrl.searchParams.set('draft_id', modal.dataset.draftId);
+                const response = await fetch(historyUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error();
+                const generations = await response.json();
+                if (request !== historyRequest) return;
+                if (generations.length === 0) {
+                    historyList.textContent = history.dataset.empty;
+                    return;
+                }
+                for (const generation of generations) {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'dropdown-item';
+                    item.textContent = `${generation.serviceName} — ${new Date(generation.createdAt).toLocaleString()}`;
+                    item.addEventListener('click', () => {
+                        historyResponses.replaceChildren();
+                        if (generation.responses.length === 0) historyResponses.textContent = history.dataset.noResponses;
+                        for (const responseText of generation.responses) {
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'mb-3';
+                            const text = document.createElement('div');
+                            text.className = 'p-3 bg-light rounded border text-black';
+                            if (/<\/?[a-z][^>]*>/i.test(responseText)) {
+                                const parsedResponse = new DOMParser().parseFromString(responseText, 'text/html');
+                                appendSafeResponse(parsedResponse.body, text);
+                            } else {
+                                text.style.whiteSpace = 'pre-wrap';
+                                text.textContent = responseText;
+                            }
+                            const copy = document.createElement('button');
+                            copy.type = 'button';
+                            copy.className = 'btn btn-outline-secondary';
+                            copy.textContent = history.dataset.copy;
+                            copy.addEventListener('click', async () => {
+                                try {
+                                    await navigator.clipboard.writeText(normalizeCopiedText(text.innerText));
+                                    copy.textContent = history.dataset.copied;
+                                } catch {
+                                    copy.textContent = history.dataset.copyError;
+                                }
+                            });
+                            wrapper.append(text, copy);
+                            historyResponses.append(wrapper);
+                        }
+                        window.bootstrap.Modal.getOrCreateInstance(historyModal).show();
+                    });
+                    historyList.append(item);
+                }
+            } catch {
+                if (request === historyRequest) historyList.textContent = history.dataset.error;
+            }
+        });
+        let channelCode = '';
+        let localeMap = {};
+        let isGenerating = false;
+
+        const addRequiredMarker = (label) => {
+            const marker = document.createElement('span');
+            marker.className = 'text-danger';
+            marker.setAttribute('aria-hidden', 'true');
+            marker.textContent = ' *';
+            label.append(marker);
+        };
+
+        const setLoading = (visible) => {
+            loadingOverlay.classList.toggle('d-none', !visible);
+            loadingOverlay.classList.toggle('d-flex', visible);
+            loadingOverlay.setAttribute('aria-hidden', visible ? 'false' : 'true');
+        };
+
+        const clearNotification = () => {
+            notificationMessage.textContent = '';
+            notification.classList.add('d-none');
+            notification.classList.remove('alert-success', 'alert-warning', 'alert-danger');
+        };
+
+        const showNotification = (message, type) => {
+            notificationMessage.textContent = message;
+            notification.classList.remove('d-none');
+            notification.classList.add(`alert-${type}`);
+        };
+
+        dismissNotification.addEventListener('click', () => notification.classList.add('d-none'));
+
+        const showError = (message) => {
+            errorContainer.textContent = message;
+            errorContainer.classList.remove('d-none');
+        };
+
+        const clearError = () => {
+            errorContainer.textContent = '';
+            errorContainer.classList.add('d-none');
+        };
+
+        const fetchJson = async (url) => {
+            const response = await fetch(url, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            });
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.error === 'service_fields_missing' ? modal.dataset.fieldsMissing : modal.dataset.apiError);
+            }
+
+            return response.json();
+        };
+
+        const invalidateFields = () => {
+            fieldsRequest += 1;
+            fieldsReady = false;
+            fieldsServiceCode = null;
+            fieldsChannelCode = null;
+            generateButton.disabled = true;
+            fieldsContainer.replaceChildren();
+        };
+
+        const resetServices = () => {
+            serviceSelect.replaceChildren(new Option(modal.dataset.servicePlaceholder, ''));
+            serviceSelect.disabled = true;
+            serviceNameWarning.textContent = '';
+            serviceNameWarning.classList.add('d-none');
+            invalidateFields();
+        };
+
+        const clearBalance = () => {
+            if (modalTitle) {
+                modalTitle.textContent = defaultModalTitle;
+            }
+        };
+
+        const loadServices = async () => {
+            const request = ++servicesRequest;
+            clearError();
+            clearBalance();
+            resetServices();
+            const url = new URL(modal.dataset.servicesUrl, window.location.origin);
+            if (channelCode !== '') {
+                url.searchParams.set('channel_code', channelCode);
+            }
+
+            try {
+                const data = await fetchJson(url);
+                if (request !== servicesRequest) return;
+
+                channelSelect.replaceChildren(new Option(modal.dataset.channelPlaceholder, ''));
+                for (const channel of data.channels ?? []) {
+                    channelSelect.add(new Option(channel.name, channel.code));
+                }
+                if (channelCode !== '') {
+                    channelSelect.value = channelCode;
+                }
+
+                channelWrapper.classList.toggle('d-none', (data.channels ?? []).length < 2);
+                if ((data.channels ?? []).length === 0) {
+                    showError(modal.dataset.noConfiguration);
+                    return;
+                }
+
+                if (channelCode === '' && data.channels.length > 1) {
+                    return;
+                }
+
+                if (channelCode === '') {
+                    channelCode = data.channels[0].code;
+                    channelSelect.value = channelCode;
+                }
+
+                if (modalTitle && typeof data.balance === 'number' && Number.isFinite(data.balance) && data.balance >= 0) {
+                    modalTitle.textContent = `${defaultModalTitle} (${modal.dataset.creditsRemainingLabel}: ${data.balance})`;
+                }
+
+                for (const service of data.services ?? []) {
+                    const hasValidCost = typeof service.cost === 'number' && Number.isFinite(service.cost) && service.cost >= 0;
+                    const serviceLabel = hasValidCost ? `${service.name} (${modal.dataset.serviceCostLabel}: ${service.cost})` : service.name;
+                    serviceSelect.add(new Option(serviceLabel, service.code));
+                }
+                serviceSelect.disabled = (data.services ?? []).length === 0;
+                if (data.hasUnnamedServices === true) {
+                    serviceNameWarning.textContent = modal.dataset.serviceNameMissing;
+                    serviceNameWarning.classList.remove('d-none');
+                }
+                if ((data.services ?? []).length === 0 && data.hasUnnamedServices !== true) {
+                    showError(modal.dataset.noServices);
+                }
+            } catch (error) {
+                if (request !== servicesRequest) return;
+                showError(error.message || modal.dataset.apiError);
+            }
+        };
+
+        const renderFieldInputs = (fields) => {
+            let definitions = fields;
+            if (typeof definitions === 'string') {
+                try {
+                    definitions = JSON.parse(definitions);
+                } catch {
+                    return false;
+                }
+            }
+
+            if (definitions && !Array.isArray(definitions) && typeof definitions === 'object') {
+                if (Array.isArray(definitions.fields)) {
+                    definitions = definitions.fields;
+                } else if (definitions.properties && typeof definitions.properties === 'object') {
+                    definitions = Object.entries(definitions.properties).map(([name, definition]) => ({ name, ...(typeof definition === 'object' && definition !== null ? definition : { description: definition }) }));
+                } else {
+                    definitions = Object.entries(definitions).map(([name, definition]) => ({ name, ...(typeof definition === 'object' && definition !== null ? definition : { description: definition }) }));
+                }
+            }
+
+            if (!Array.isArray(definitions) || definitions.length === 0) {
+                return false;
+            }
+
+            const fragment = document.createDocumentFragment();
+            for (const definition of definitions) {
+                const name = typeof definition === 'string' ? definition : definition?.name || definition?.key || definition?.code;
+                if (typeof name !== 'string' || name === '') {
+                    return false;
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'mb-3';
+                const label = document.createElement('label');
+                label.className = 'form-label';
+                const labelText = definition?.label || definition?.title || name;
+                const isRequired = definition?.required === true;
+                label.textContent = labelText;
+                if (isRequired) {
+                    addRequiredMarker(label);
+                }
+                const isDestinationField = name.toLowerCase() === 'destination';
+                const isLanguageField = ['lang', 'language'].includes(name.toLowerCase());
+                if (isDestinationField) {
+                    const fieldset = document.createElement('fieldset');
+                    fieldset.className = 'border-0 p-0 m-0';
+                    const legend = document.createElement('legend');
+                    legend.className = 'form-label';
+                    legend.textContent = labelText;
+                    if (isRequired) {
+                        addRequiredMarker(legend);
+                    }
+                    fieldset.append(legend);
+
+                    for (const [value, labelText, idSuffix] of [
+                        ['Produit', modal.dataset.destinationProduct, 'product'],
+                        ['Catégorie', modal.dataset.destinationCategory, 'category'],
+                    ]) {
+                        const radioWrapper = document.createElement('div');
+                        radioWrapper.className = 'form-check';
+                        const radio = document.createElement('input');
+                        radio.className = 'form-check-input';
+                        radio.type = 'radio';
+                        radio.name = `${modal.id}-${name}`;
+                        radio.value = value;
+                        radio.required = isRequired;
+                        radio.dataset.gutenbrField = name;
+                        radio.id = `${modal.id}-${name}-${idSuffix}`;
+                        const radioLabel = document.createElement('label');
+                        radioLabel.className = 'form-check-label';
+                        radioLabel.htmlFor = radio.id;
+                        radioLabel.textContent = labelText;
+                        radioWrapper.append(radio, radioLabel);
+                        fieldset.append(radioWrapper);
+                    }
+
+                    wrapper.append(fieldset);
+                } else {
+                    const isBooleanField = definition?.type === 'boolean';
+                    const input = document.createElement(isLanguageField || isBooleanField ? 'select' : definition?.type === 'textarea' ? 'textarea' : 'input');
+                    input.className = isLanguageField || isBooleanField ? 'form-select' : 'form-control';
+                    input.dataset.gutenbrField = name;
+                    input.dataset.gutenbrType = definition?.type || 'text';
+                    input.required = isRequired;
+                    if (isBooleanField) {
+                        input.add(new Option('', ''));
+                        input.add(new Option('true', 'true'));
+                        input.add(new Option('false', 'false'));
+                    }
+                    if (isLanguageField) {
+                        input.dataset.gutenbrLanguage = '';
+                        input.add(new Option(modal.dataset.selectLanguage, ''));
+                        for (const [locale, language] of Object.entries(localeMap)) {
+                            if (locale !== '' && typeof language === 'string' && language.trim() !== '') {
+                                input.add(new Option(`${locale} (${language})`, locale));
+                            }
+                        }
+                    }
+                    if (input.tagName === 'INPUT') {
+                        const fieldType = typeof definition?.type === 'string' ? definition.type.toLowerCase() : '';
+                        const isImageField = ['image', 'images'].includes(name.toLowerCase()) || ['image', 'images', 'file'].includes(fieldType);
+                        input.type = isImageField ? 'file' : ['number', 'integer'].includes(fieldType) ? 'number' : ['email', 'url'].includes(fieldType) ? fieldType : 'text';
+                        if (fieldType === 'number') input.step = 'any';
+                        if (isImageField) {
+                            input.accept = 'image/*';
+                        }
+                    }
+                    label.htmlFor = `${modal.id}-${name}`;
+                    input.id = `${modal.id}-${name}`;
+                    wrapper.append(label, input);
+                }
+
+                if (typeof definition?.description === 'string' && definition.description !== '') {
+                    const description = document.createElement('div');
+                    description.className = 'form-text';
+                    description.textContent = definition.description;
+                    wrapper.append(description);
+                }
+                fragment.append(wrapper);
+            }
+
+            fieldsContainer.append(fragment);
+            return true;
+        };
+
+        const loadFields = async () => {
+            const request = ++fieldsRequest;
+            const selectedService = serviceSelect.value;
+            const selectedChannel = channelCode;
+            fieldsReady = false;
+            fieldsServiceCode = null;
+            fieldsChannelCode = null;
+            generateButton.disabled = true;
+            clearError();
+            fieldsContainer.replaceChildren();
+            if (selectedService === '') return;
+
+            const isCurrentRequest = () => request === fieldsRequest && serviceSelect.value === selectedService && channelCode === selectedChannel;
+            const endpoint = modal.dataset.serviceUrlTemplate.replace('__service_code__', encodeURIComponent(selectedService));
+            const url = new URL(endpoint, window.location.origin);
+            url.searchParams.set('channel_code', selectedChannel);
+
+            try {
+                const data = await fetchJson(url);
+                if (!isCurrentRequest()) return;
+                const service = data.service ?? {};
+                localeMap = data.locale_map && typeof data.locale_map === 'object' && !Array.isArray(data.locale_map) ? data.locale_map : {};
+                if (renderFieldInputs(service.fields)) {
+                    fieldsReady = true;
+                    fieldsServiceCode = selectedService;
+                    fieldsChannelCode = selectedChannel;
+                    generateButton.disabled = false;
+                    return;
+                }
+
+                const explanation = document.createElement('p');
+                explanation.className = 'text-muted';
+                explanation.textContent = modal.dataset.fieldsManual;
+                const details = document.createElement('pre');
+                details.className = 'small bg-light p-2';
+                details.textContent = typeof service.fields === 'string' ? service.fields : JSON.stringify(service.fields ?? null, null, 2);
+                const label = document.createElement('label');
+                label.className = 'form-label';
+                label.textContent = modal.dataset.valuesLabel;
+                const values = document.createElement('textarea');
+                values.className = 'form-control';
+                values.rows = 6;
+                values.dataset.gutenbrValues = '';
+                values.placeholder = '{\n  "field": "value"\n}';
+                fieldsContainer.append(explanation, details, label, values);
+                fieldsReady = true;
+                fieldsServiceCode = selectedService;
+                fieldsChannelCode = selectedChannel;
+                generateButton.disabled = false;
+            } catch (error) {
+                if (!isCurrentRequest()) return;
+                showError(error.message || modal.dataset.apiError);
+                fieldsReady = false;
+                generateButton.disabled = true;
+            }
+        };
+
+        const generate = async () => {
+            if (isGenerating || !fieldsReady || serviceSelect.value === '' || serviceSelect.value !== fieldsServiceCode || channelCode !== fieldsChannelCode) {
+                return;
+            }
+
+            clearError();
+            clearNotification();
+            pageResult.textContent = '';
+            pageResult.classList.add('d-none');
+            generateButton.disabled = true;
+            isGenerating = true;
+            setLoading(true);
+            let requestStarted = false;
+            let shouldCloseModal = false;
+            let fields = {};
+            let locale = '';
+            try {
+                const manualValues = fieldsContainer.querySelector('[data-gutenbr-values]');
+                if (manualValues) {
+                    fields = JSON.parse(manualValues.value || '{}');
+                    if (!fields || Array.isArray(fields) || typeof fields !== 'object') {
+                        throw new Error(modal.dataset.invalidValues);
+                    }
+                } else {
+                    for (const input of fieldsContainer.querySelectorAll('[data-gutenbr-field]')) {
+                        if (input.type === 'radio') {
+                            if (input.checked) {
+                                fields[input.dataset.gutenbrField] = input.value;
+                            }
+
+                            continue;
+                        }
+                        if (input.dataset.gutenbrLanguage !== undefined) {
+                            if (!input.value || !localeMap[input.value]) {
+                                throw new Error(input.options.length > 1 ? modal.dataset.selectLanguage : modal.dataset.noLanguages);
+                            }
+                            locale = input.value;
+                            fields[input.dataset.gutenbrField] = localeMap[locale];
+                            continue;
+                        }
+                        if (input.type === 'file') {
+                            const file = input.files?.[0];
+                            if (file) {
+                                fields[input.dataset.gutenbrField] = await new Promise((resolve, reject) => {
+                                    const reader = new FileReader();
+                                    reader.onload = () => typeof reader.result === 'string'
+                                        ? resolve(reader.result)
+                                        : reject(new Error(modal.dataset.generationError));
+                                    reader.onerror = () => reject(new Error(modal.dataset.generationError));
+                                    reader.readAsDataURL(file);
+                                });
+                            }
+
+                            continue;
+                        }
+
+                        if (input.value === '' && !input.required && ['number', 'integer', 'boolean'].includes(input.dataset.gutenbrType)) continue;
+                        if (['number', 'integer'].includes(input.dataset.gutenbrType) && input.value !== '') {
+                            fields[input.dataset.gutenbrField] = Number(input.value);
+                        } else if (input.dataset.gutenbrType === 'boolean' && input.value !== '') {
+                            fields[input.dataset.gutenbrField] = input.value === 'true';
+                        } else {
+                            fields[input.dataset.gutenbrField] = input.value;
+                        }
+                    }
+                    const inputs = Array.from(fieldsContainer.querySelectorAll('[data-gutenbr-field]'));
+                    for (const input of inputs) {
+                        if (input.type === 'radio' && input.required && !inputs.some((candidate) => candidate.name === input.name && candidate.checked)) {
+                            throw new Error(modal.dataset.selectDestination);
+                        }
+                    }
+                }
+
+                const endpoint = modal.dataset.generationUrlTemplate.replace('__service_code__', encodeURIComponent(serviceSelect.value));
+                let requestKey = sessionStorage.getItem(requestKeyStorage);
+                if (!requestKey) {
+                    requestKey = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+                    sessionStorage.setItem(requestKeyStorage, requestKey);
+                }
+                requestStarted = true;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': modal.dataset.csrfToken,
+                    },
+                    body: JSON.stringify({ channel_code: channelCode, fields, request_key: requestKey, ...(locale ? { locale } : {}), ...(modal.dataset.draftId ? { draft_id: modal.dataset.draftId } : {}) }),
+                }).catch(() => { throw new Error(modal.dataset.generationUncertain); });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    if (['invalid_request', 'generation_invalid_fields', 'service_fields_missing', 'csrf_error', 'generation_rate_limit'].includes(data.error)) {
+                        sessionStorage.removeItem(requestKeyStorage);
+                    }
+                    if (data.error === 'service_fields_missing') {
+                        throw new Error(modal.dataset.fieldsMissing);
+                    }
+                    if (data.error === 'invalid_request') {
+                        throw new Error(modal.dataset.invalidValues);
+                    }
+                    const generationErrors = {
+                        generation_authentication_error: modal.dataset.generationAuthenticationError,
+                        generation_service_error: modal.dataset.generationServiceError,
+                        generation_rate_limit: modal.dataset.generationRateLimitError,
+                        generation_invalid_fields: modal.dataset.generationInvalidFieldsError,
+                        generation_api_error: modal.dataset.generationApiError,
+                        generation_duplicate: modal.dataset.generationDuplicate,
+                        generation_storage_error: modal.dataset.generationStorageError,
+                        generation_error: modal.dataset.generationUncertain,
+                    };
+                    let message = generationErrors[data.error] || modal.dataset.generationError;
+                    if (data.error === 'generation_api_error' && (!Number.isInteger(data.status) || data.status >= 500)) message = modal.dataset.generationUncertain;
+                    if (data.error === 'generation_api_error' && Number.isInteger(data.status) && data.status > 0) {
+                        message += ` (HTTP ${data.status})`;
+                    }
+                    throw new Error(message);
+                }
+
+                pageResult.textContent = JSON.stringify(data.result ?? data, null, 2);
+                pageResult.classList.remove('d-none');
+                if (data.persistence_error !== true) sessionStorage.removeItem(requestKeyStorage);
+                if (data.persistence_error === true) {
+                    showNotification(modal.dataset.persistenceError, 'warning');
+                } else {
+                    showNotification(modal.dataset.generationSuccess, 'success');
+                }
+                shouldCloseModal = true;
+            } catch (error) {
+                const message = error.message || modal.dataset.generationError;
+                if (requestStarted) {
+                    showNotification(message, 'danger');
+                    shouldCloseModal = true;
+                } else {
+                    showError(message);
+                }
+            } finally {
+                isGenerating = false;
+                setLoading(false);
+                generateButton.disabled = !fieldsReady || serviceSelect.value === '' || serviceSelect.value !== fieldsServiceCode || channelCode !== fieldsChannelCode;
+                if (shouldCloseModal) {
+                    window.bootstrap?.Modal?.getOrCreateInstance(modal).hide();
+                }
+            }
+        };
+
+        modal.addEventListener('hide.bs.modal', (event) => {
+            if (isGenerating) {
+                event.preventDefault();
+                return;
+            }
+            invalidateFields();
+        });
+        modal.addEventListener('show.bs.modal', () => {
+            channelCode = '';
+            return loadServices();
+        });
+        channelSelect.addEventListener('change', () => {
+            channelCode = channelSelect.value;
+            if (channelCode !== '') {
+                return loadServices();
+            } else {
+                servicesRequest += 1;
+                clearBalance();
+                resetServices();
+            }
+        });
+        serviceSelect.addEventListener('change', loadFields);
+        modal.querySelector('[data-gutenbr-new-attempt]')?.addEventListener('click', () => {
+            if (sessionStorage.getItem(requestKeyStorage) && window.confirm(modal.dataset.newAttemptConfirm)) sessionStorage.removeItem(requestKeyStorage);
+        });
+        generateButton.addEventListener('click', generate);
+    })();
+</script>

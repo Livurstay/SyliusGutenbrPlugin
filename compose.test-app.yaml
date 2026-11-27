@@ -1,0 +1,18 @@
+services:
+    database:
+        image: mariadb:11.4
+        environment:
+            MARIADB_ROOT_PASSWORD: root
+            MARIADB_ROOT_HOST: '%'
+        ports:
+            - '127.0.0.1:13306:3306'
+        volumes:
+            - sylius_gutenbr_database:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 5s
+            timeout: 5s
+            retries: 20
+
+volumes:
+    sylius_gutenbr_database:

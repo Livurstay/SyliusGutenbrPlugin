@@ -1,0 +1,162 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'gutenbr_generation.show_title'|trans({'%id%': generation.id}) }} | {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% include '@SyliusAdmin/shared/crud/common/sidebar.html.twig' %}
+    <div class="page-wrapper">
+        {% include '@SyliusAdmin/shared/crud/common/navbar.html.twig' %}
+        <main class="page-body">
+            <div class="container-xl">
+                <div class="page-header d-print-none" data-sticky-header>
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h1 class="page-title">{{ 'gutenbr_generation.show_title'|trans({'%id%': generation.id}) }}</h1>
+                        </div>
+                        <div class="col-auto">
+                            <a class="btn btn-outline-secondary" href="{{ path('sylius_admin_gutenbr_generation_index') }}">
+                                {{ 'gutenbr_generation.back_to_list'|trans }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {% if generation.errorMessage %}
+                    <div class="alert alert-danger mt-3" role="alert">
+                        <h4 class="alert-title">{{ 'gutenbr_generation.error_title'|trans }}</h4>
+                        <div class="text-secondary">{{ generation.errorMessage }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ 'gutenbr_generation.details'|trans }}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="datagrid">
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.status_label'|trans }}</div>
+                                <div class="datagrid-content">
+                                    {% set statusValue = generation.status.value %}
+                                    {% if statusValue == 'pending' %}
+                                        <span class="badge bg-warning text-dark">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% elseif statusValue == 'generated' %}
+                                        <span class="badge bg-info text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% elseif statusValue == 'accepted' %}
+                                        <span class="badge bg-primary text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% elseif statusValue == 'applied' %}
+                                        <span class="badge bg-success text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% elseif statusValue == 'rejected' %}
+                                        <span class="badge bg-dark text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% elseif statusValue == 'failed' %}
+                                        <span class="badge bg-danger text-white">{{ ('gutenbr_generation.status.' ~ statusValue)|trans }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary text-white">{{ statusValue }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.channel'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.channel ? generation.channel.name : '-' }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.resource_type'|trans }}</div>
+                                <div class="datagrid-content"><span class="badge bg-secondary text-white">{{ generation.resourceType }}</span></div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.resource_id'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.resourceId }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.locale'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.locale }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.lang'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.lang }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.service_code'|trans }}</div>
+                                <div class="datagrid-content"><code>{{ generation.serviceCode }}</code></div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.writer_code'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.writerCode ? generation.writerCode : '-' }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.cost'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.cost is not null ? generation.cost : '-' }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.attempts'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.attempts }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.created_at'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.createdAt|date('Y-m-d H:i:s') }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.generated_at'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.generatedAt ? generation.generatedAt|date('Y-m-d H:i:s') : '-' }}</div>
+                            </div>
+                            <div class="datagrid-item">
+                                <div class="datagrid-title">{{ 'gutenbr_generation.applied_at'|trans }}</div>
+                                <div class="datagrid-content">{{ generation.appliedAt ? generation.appliedAt|date('Y-m-d H:i:s') : '-' }}</div>
+                            </div>
+                            {% if generation.jobId %}
+                                <div class="datagrid-item">
+                                    <div class="datagrid-title">{{ 'gutenbr_generation.job_id'|trans }}</div>
+                                    <div class="datagrid-content"><code>{{ generation.jobId }}</code></div>
+                                </div>
+                            {% endif %}
+                            {% if generation.batchId %}
+                                <div class="datagrid-item">
+                                    <div class="datagrid-title">{{ 'gutenbr_generation.batch_id'|trans }}</div>
+                                    <div class="datagrid-content"><code>{{ generation.batchId }}</code></div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if generation.responses and generation.responses|length > 0 %}
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ 'gutenbr_generation.responses'|trans }}</h3>
+                        </div>
+                        <div class="card-body">
+                            {% for index, response in generation.responses %}
+                                <div class="mb-3">
+                                    <label class="form-label font-weight-bold">{{ 'gutenbr_generation.response_number'|trans({'%number%': index + 1}) }}</label>
+                                    <div class="p-3 bg-light rounded border" style="white-space: pre-wrap;">
+                                        {{ response|escape('html') }}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ 'gutenbr_generation.input_payload'|trans }}</h3>
+                    </div>
+                    <div class="card-body p-0">
+                        <pre class="m-0 p-3 bg-dark text-light" style="max-height: 400px; overflow-y: auto;"><code>{{ generation.inputPayload|json_encode(128) }}</code></pre>
+                    </div>
+                </div>
+
+                {% if generation.rawResponse %}
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ 'gutenbr_generation.raw_response'|trans }}</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <pre class="m-0 p-3 bg-dark text-light" style="max-height: 400px; overflow-y: auto;"><code>{{ generation.rawResponse|json_encode(128) }}</code></pre>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+{% endblock %}

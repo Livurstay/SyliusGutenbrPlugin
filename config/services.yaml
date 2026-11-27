@@ -1,0 +1,52 @@
+parameters:
+    sylius_gutenbr.attempt_limit: 10
+    sylius_gutenbr.attempt_window_seconds: 60
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    SyliusGutenbrPlugin\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/SyliusGutenbrPlugin.php'
+            - '../src/Entity/'
+            - '../src/Enum/'
+
+    SyliusGutenbrPlugin\Client\GutenbrClientInterface:
+        alias: SyliusGutenbrPlugin\Client\GutenbrClient
+        public: true
+
+    SyliusGutenbrPlugin\Client\GutenbrClientFactoryInterface:
+        alias: SyliusGutenbrPlugin\Client\GutenbrClientFactory
+        public: true
+
+    SyliusGutenbrPlugin\Security\ApiKeyEncryptor:
+        arguments:
+            $applicationSecret: '%kernel.secret%'
+
+    SyliusGutenbrPlugin\Service\AttemptAdmission:
+        arguments:
+            $limit: '%sylius_gutenbr.attempt_limit%'
+            $windowSeconds: '%sylius_gutenbr.attempt_window_seconds%'
+
+    SyliusGutenbrPlugin\Controller\Admin\GutenbrProductServiceController:
+        arguments:
+            $productClass: '%sylius.model.product.class%'
+            $taxonClass: '%sylius.model.taxon.class%'
+            $catalogPromotionClass: '%sylius.model.catalog_promotion.class%'
+
+    SyliusGutenbrPlugin\EventListener\GutenbrGenerationDraftListener:
+        tags:
+            - { name: doctrine.event_listener, event: postPersist }
+            - { name: doctrine.event_listener, event: postFlush }
+
+    SyliusGutenbrPlugin\Controller\Admin\GutenbrConfigController:
+        arguments:
+            $localeRepository: '@sylius.repository.locale'
+
+    SyliusGutenbrPlugin\Form\Type\GutenbrConfigType:
+        arguments:
+            $channelClass: '%sylius.model.channel.class%'

@@ -1,0 +1,93 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'gutenbr_config.title'|trans }} | {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% include '@SyliusAdmin/shared/crud/common/sidebar.html.twig' %}
+    <div class="page-wrapper">
+        {% include '@SyliusAdmin/shared/crud/common/navbar.html.twig' %}
+        <main class="page-body">
+            <div class="container-xl">
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success mt-3" role="alert">{{ message|trans({}, 'flashes') }}</div>
+                {% endfor %}
+                <div class="page-header d-print-none" data-sticky-header>
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h1 class="page-title">{{ 'gutenbr_config.title'|trans }}</h1>
+                        </div>
+                        <div class="col-auto">
+                            <a class="btn btn-primary" href="{{ path('sylius_admin_gutenbr_config_create') }}">
+                                {{ 'gutenbr_config.create'|trans }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'gutenbr_config.channel'|trans }}</th>
+                                    <th>{{ 'gutenbr_config.api_key'|trans }}</th>
+                                    <th>{{ 'gutenbr_config.balance'|trans }}</th>
+                                    <th>{{ 'gutenbr_config.enabled'|trans }}</th>
+                                    <th class="w-1">{{ 'gutenbr_config.actions'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for configuration in configurations %}
+                                    <tr>
+                                        <td>{{ configuration.channel.name }}</td>
+                                        <td>
+                                            {{ (configuration.apiKeyEncrypted ? 'gutenbr_config.api_key_configured' : 'gutenbr_config.api_key_missing')|trans }}
+                                        </td>
+                                        <td>
+                                            {% set balanceData = balances[configuration.id]|default(null) %}
+                                            {% if balanceData is null %}
+                                                <span class="text-muted">-</span>
+                                            {% elseif balanceData.error is defined %}
+                                                <span class="badge bg-danger text-white" title="{{ balanceData.error }}">
+                                                    {{ 'gutenbr_config.balance_error'|trans }}
+                                                </span>
+                                            {% elseif balanceData.credits_remaining is defined %}
+                                                <span class="badge bg-success text-white">
+                                                    {{ balanceData.credits_remaining }} {{ 'gutenbr_config.credits'|trans }}
+                                                </span>
+                                            {% elseif balanceData.balance is defined %}
+                                                <span class="badge bg-success text-white">
+                                                    {{ balanceData.balance }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-info text-white">
+                                                    {{ balanceData|json_encode }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ (configuration.enabled ? 'gutenbr_config.yes' : 'gutenbr_config.no')|trans }}</td>
+                                        <td>
+                                            <div class="btn-list flex-nowrap">
+                                                <a class="btn btn-sm" href="{{ path('sylius_admin_gutenbr_config_update', {id: configuration.id}) }}">
+                                                    {{ 'gutenbr_config.edit'|trans }}
+                                                </a>
+                                                <form method="post" action="{{ path('sylius_admin_gutenbr_config_delete', {id: configuration.id}) }}" onsubmit="return confirm('{{ 'gutenbr_config.confirm_delete'|trans|e('js') }}');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_gutenbr_config' ~ configuration.id) }}">
+                                                    <button class="btn btn-sm btn-danger" type="submit">{{ 'gutenbr_config.delete'|trans }}</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">{{ 'gutenbr_config.no_configurations'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+{% endblock %}

@@ -1,0 +1,27 @@
+stages:
+  - validate
+  - test
+
+default:
+  image: php:8.4
+
+composer:validate:
+  stage: validate
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+  script:
+    - composer validate --strict --no-check-all
+
+plugin:quality:
+  stage: test
+  needs: ["composer:validate"]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev libicu-dev libpng-dev
+    - docker-php-ext-install -j$(nproc) intl zip gd pdo_mysql > /dev/null
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --prefer-dist --no-progress --no-interaction
+  script:
+    - composer test
+    - composer analyse
+    - composer lint

@@ -1,0 +1,96 @@
+gutenbr_config:
+    title: Configurations Gutenbr
+    menu: Configuration Gutenbr
+    create: Ajouter une configuration
+    create_title: Ajouter une configuration Gutenbr
+    update_title: Modifier une configuration Gutenbr
+    channel: Canal
+    channel_already_configured: Ce canal possède déjà une configuration Gutenbr.
+    api_key: Clé API Gutenbr
+    api_key_help: Laissez ce champ vide pour conserver la clé actuelle lors d’une modification.
+    api_key_configured: Configurée
+    api_key_missing: Non configurée
+    balance: Solde
+    credits: crédits
+    balance_error: Erreur de solde
+    balance_unavailable: Indisponible
+    default_writer_code: Code rédacteur par défaut (WR01)
+    locale_map: Correspondance des langues (JSON)
+    locale_map_help: Objet JSON associant les locales Sylius aux codes de langue Gutenbr.
+    services: Services (JSON)
+    services_help: Objet JSON ; chaque entrée conserve enabled, target, le nom du service Gutenbr et ses définitions de champs après la mise à jour des services.
+    brand_source: Source de la marque (JSON)
+    brand_source_help: Objet JSON décrivant la source de la marque.
+    auto_apply: Appliquer automatiquement les générations
+    enabled: Activée
+    actions: Actions
+    yes: Oui
+    no: Non
+    edit: Modifier
+    delete: Supprimer
+    confirm_delete: Supprimer cette configuration Gutenbr ?
+    no_configurations: Aucune configuration Gutenbr n’a encore été créée.
+    cancel: Annuler
+    save: Enregistrer
+    add_locale: Ajouter une locale
+    update_services: Mettre à jour les services Gutenbr
+    add_locale_title: Ajouter une correspondance de locale
+    locale: Locale Sylius
+    language: Langue Gutenbr
+    select_locale: Choisir une locale
+    select_language: Choisir une langue Gutenbr
+    add: Ajouter
+    api_error: Impossible de récupérer les données Gutenbr. Vérifiez la configuration et réessayez.
+    api_key_missing_error: Enregistrez une clé API Gutenbr avant d’utiliser cette action.
+    invalid_locale_map_json: Le JSON des locales doit être un objet valide dont les valeurs sont des chaînes.
+    invalid_services_json: Le JSON des services doit être un objet valide avec enabled (booléen) et target (chaîne ou null) pour chaque service.
+    locale_already_configured: Cette locale est déjà configurée et n’a pas été modifiée.
+    no_languages: Aucune langue Gutenbr n’est disponible pour cette clé API.
+    services_updated: Les services Gutenbr ont été mis à jour et activés. Vérifiez le JSON puis enregistrez la configuration.
+    services_up_to_date: Tous les services Gutenbr sont déjà présents et activés. Vérifiez le JSON puis enregistrez si nécessaire.
+    no_services: Aucun service Gutenbr n’est disponible pour cette clé API.
+
+gutenbr_generation:
+    title: Générations Gutenbr
+    menu: Gutenbr Générations
+    list: Liste des générations
+    show_title: Génération #%id%
+    all_statuses: Tous les statuts
+    status_label: Statut
+    created_at: Date de création
+    generated_at: Date de génération
+    applied_at: Date d'application
+    channel: Canal
+    resource_type: Type de ressource
+    all_channels: Tous les canaux
+    service: Service
+    all_services: Tous les services
+    channel_id: ID du canal
+    filter: Filtrer
+    reset_filters: Réinitialiser
+    resource_id: ID Ressource
+    locale: Locale
+    lang: Langue
+    service_code: Code service
+    writer_code: Code rédacteur
+    cost: Coût
+    attempts: Tentatives
+    job_id: ID du job
+    batch_id: ID du lot
+    actions: Actions
+    view: Voir
+    details: Détails de la génération
+    back_to_list: Retour à la liste
+    error_title: Message d'erreur
+    responses: Résultats générés
+    response_number: Réponse #%number%
+    input_payload: Données d'entrée (Payload)
+    raw_response: Réponse brute de l'API
+    no_generations: Aucune génération Gutenbr n'a été trouvée.
+    status:
+        pending: En attente
+        generated: Généré
+        accepted: Accepté
+        applied: Appliqué
+        rejected: Rejeté
+        failed: Échoué

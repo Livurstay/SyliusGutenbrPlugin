@@ -1,0 +1,302 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% form_theme form '@SyliusAdmin/shared/form_theme.html.twig' %}
+
+{% block title %}{{ page_title|trans }} | {{ parent() }}{% endblock %}
+
+{% block body %}
+    {% include '@SyliusAdmin/shared/crud/common/sidebar.html.twig' %}
+    <div class="page-wrapper">
+        {% include '@SyliusAdmin/shared/crud/common/navbar.html.twig' %}
+        <main class="page-body">
+            <div class="container-xl">
+                <div class="page-header d-print-none" data-sticky-header>
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h1 class="page-title">{{ page_title|trans }}</h1>
+                        </div>
+                        {% if config_id is defined %}
+                            <div class="col-auto d-flex gap-2">
+                                <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#gutenbr-locale-modal">
+                                    {{ 'gutenbr_config.add_locale'|trans }}
+                                </button>
+                                <button class="btn btn-outline-primary" type="button" data-gutenbr-sync-services
+                                        data-services-url="{{ path('sylius_admin_gutenbr_config_services', {id: config_id}) }}"
+                                        data-api-error="{{ 'gutenbr_config.api_error'|trans }}"
+                                        data-api-key-missing="{{ 'gutenbr_config.api_key_missing_error'|trans }}"
+                                        data-invalid-services="{{ 'gutenbr_config.invalid_services_json'|trans }}"
+                                        data-services-updated="{{ 'gutenbr_config.services_updated'|trans }}"
+                                        data-services-up-to-date="{{ 'gutenbr_config.services_up_to_date'|trans }}"
+                                        data-no-services="{{ 'gutenbr_config.no_services'|trans }}">
+                                    {{ 'gutenbr_config.update_services'|trans }}
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if config_id is defined %}
+                    <div class="alert alert-danger d-none mt-3" role="alert" data-gutenbr-services-error></div>
+                    <div class="alert alert-success d-none mt-3" role="status" data-gutenbr-services-success></div>
+                {% endif %}
+
+                {{ form_start(form, {attr: {class: 'mt-3'}}) }}
+                    {{ form_errors(form) }}
+                    <div class="card">
+                        <div class="card-body">
+                            {{ form_row(form.channel) }}
+                            {{ form_row(form.apiKey) }}
+                            {{ form_row(form.defaultWriterCode) }}
+                            {{ form_row(form.localeMap) }}
+                            {{ form_row(form.services) }}
+                            {{ form_row(form.brandSource) }}
+{#                            {{ form_row(form.autoApply) }}#}
+                            {{ form_row(form.enabled) }}
+                        </div>
+                        <div class="card-footer d-flex justify-content-between">
+                            <a class="btn" href="{{ path('sylius_admin_gutenbr_config_index') }}">{{ 'gutenbr_config.cancel'|trans }}</a>
+                            <button class="btn btn-primary" type="submit">{{ 'gutenbr_config.save'|trans }}</button>
+                        </div>
+                    </div>
+                {{ form_end(form) }}
+
+                {% if config_id is defined %}
+                    <div class="modal fade" id="gutenbr-locale-modal" tabindex="-1" aria-labelledby="gutenbr-locale-modal-title" aria-hidden="true"
+                         data-languages-url="{{ path('sylius_admin_gutenbr_config_languages', {id: config_id}) }}"
+                         data-locale-map-id="{{ form.localeMap.vars.id }}"
+                         data-api-error="{{ 'gutenbr_config.api_error'|trans }}"
+                         data-api-key-missing="{{ 'gutenbr_config.api_key_missing_error'|trans }}"
+                         data-invalid-map="{{ 'gutenbr_config.invalid_locale_map_json'|trans }}"
+                         data-already-configured="{{ 'gutenbr_config.locale_already_configured'|trans }}"
+                         data-no-languages="{{ 'gutenbr_config.no_languages'|trans }}"
+                         data-locale-placeholder="{{ 'gutenbr_config.select_locale'|trans }}"
+                         data-language-placeholder="{{ 'gutenbr_config.select_language'|trans }}">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="gutenbr-locale-modal-title">{{ 'gutenbr_config.add_locale_title'|trans }}</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'sylius.ui.close'|trans }}"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="alert alert-danger d-none" role="alert" data-gutenbr-locale-error></div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="gutenbr-locale-select">{{ 'gutenbr_config.locale'|trans }}</label>
+                                        <select class="form-select" id="gutenbr-locale-select" data-gutenbr-locale>
+                                            <option value="">{{ 'gutenbr_config.select_locale'|trans }}</option>
+                                            {% for locale in locales %}
+                                                <option value="{{ locale.code }}">{{ locale.name }} ({{ locale.code }})</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="gutenbr-language-select">{{ 'gutenbr_config.language'|trans }}</label>
+                                        <select class="form-select" id="gutenbr-language-select" data-gutenbr-language disabled>
+                                            <option value="">{{ 'gutenbr_config.select_language'|trans }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">{{ 'gutenbr_config.cancel'|trans }}</button>
+                                    <button class="btn btn-primary" type="button" data-gutenbr-add-locale disabled>{{ 'gutenbr_config.add'|trans }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        (() => {
+                            const localeModal = document.getElementById('gutenbr-locale-modal');
+                            const syncServicesButton = document.querySelector('[data-gutenbr-sync-services]');
+                            if (!localeModal || !syncServicesButton) {
+                                return;
+                            }
+
+                            const localeMapField = document.getElementById(localeModal.dataset.localeMapId);
+                            const localeSelect = localeModal.querySelector('[data-gutenbr-locale]');
+                            const languageSelect = localeModal.querySelector('[data-gutenbr-language]');
+                            const addLocaleButton = localeModal.querySelector('[data-gutenbr-add-locale]');
+                            const localeError = localeModal.querySelector('[data-gutenbr-locale-error]');
+                            const servicesError = document.querySelector('[data-gutenbr-services-error]');
+                            const servicesSuccess = document.querySelector('[data-gutenbr-services-success]');
+
+                            const showMessage = (element, message) => {
+                                element.textContent = message;
+                                element.classList.remove('d-none');
+                            };
+
+                            const clearMessage = (element) => {
+                                element.textContent = '';
+                                element.classList.add('d-none');
+                            };
+
+                            const parseObject = (value, errorMessage) => {
+                                let parsed;
+                                try {
+                                    parsed = JSON.parse(value);
+                                } catch {
+                                    throw new Error(errorMessage);
+                                }
+                                if (parsed === null || Array.isArray(parsed) || typeof parsed !== 'object') {
+                                    throw new Error(errorMessage);
+                                }
+
+                                return parsed;
+                            };
+
+                            const validServices = (services) => Object.values(services).every((service) => service !== null && typeof service === 'object' && !Array.isArray(service) && typeof service.enabled === 'boolean' && Object.hasOwn(service, 'target') && (service.target === null || typeof service.target === 'string'));
+
+                            const fetchJson = async (url, errors) => {
+                                const response = await fetch(url, {
+                                    credentials: 'same-origin',
+                                    headers: { Accept: 'application/json' },
+                                });
+                                let data;
+                                try {
+                                    data = await response.json();
+                                } catch {
+                                    throw new Error(errors.apiError);
+                                }
+                                if (!response.ok) {
+                                    throw new Error(data.error === 'api_key_missing' ? errors.apiKeyMissing : errors.apiError);
+                                }
+
+                                return data;
+                            };
+
+                            const validLocaleMap = (mapping) => Object.values(mapping).every((language) => typeof language === 'string');
+
+                            localeModal.addEventListener('show.bs.modal', async () => {
+                                clearMessage(localeError);
+                                languageSelect.replaceChildren(new Option(localeModal.dataset.languagePlaceholder, ''));
+                                languageSelect.disabled = true;
+                                addLocaleButton.disabled = true;
+
+                                try {
+                                    const data = await fetchJson(localeModal.dataset.languagesUrl, {
+                                        apiError: localeModal.dataset.apiError,
+                                        apiKeyMissing: localeModal.dataset.apiKeyMissing,
+                                    });
+                                    if (!Array.isArray(data.languages)) {
+                                        throw new Error(localeModal.dataset.apiError);
+                                    }
+                                    data.languages.forEach((language) => {
+                                        if (typeof language.code === 'string' && typeof language.name === 'string') {
+                                            languageSelect.add(new Option(`${language.name} (${language.code})`, language.code));
+                                        }
+                                    });
+
+                                    languageSelect.disabled = languageSelect.options.length < 2;
+                                    addLocaleButton.disabled = languageSelect.disabled || localeSelect.options.length < 2;
+                                    if (languageSelect.disabled) {
+                                        showMessage(localeError, localeModal.dataset.noLanguages);
+                                    }
+                                } catch (error) {
+                                    showMessage(localeError, error.message || localeModal.dataset.apiError);
+                                }
+                            });
+
+                            localeSelect.addEventListener('change', () => {
+                                const prefix = localeSelect.value.split(/[_-]/, 1)[0].toUpperCase();
+                                const matchingLanguage = Array.from(languageSelect.options).find((option) => option.value.toUpperCase() === prefix);
+                                if (matchingLanguage) {
+                                    languageSelect.value = matchingLanguage.value;
+                                }
+                            });
+
+                            addLocaleButton.addEventListener('click', () => {
+                                clearMessage(localeError);
+                                try {
+                                    const mapping = parseObject(localeMapField.value, localeModal.dataset.invalidMap);
+                                    if (!validLocaleMap(mapping)) {
+                                        throw new Error(localeModal.dataset.invalidMap);
+                                    }
+                                    const localeCode = localeSelect.value;
+                                    const languageCode = languageSelect.value;
+                                    if (localeCode === '' || languageCode === '') {
+                                        throw new Error(localeModal.dataset.invalidMap);
+                                    }
+                                    if (Object.hasOwn(mapping, localeCode)) {
+                                        throw new Error(localeModal.dataset.alreadyConfigured);
+                                    }
+
+                                    Object.defineProperty(mapping, localeCode, { value: languageCode, enumerable: true, configurable: true, writable: true });
+                                    localeMapField.value = JSON.stringify(mapping, null, 2);
+                                    window.bootstrap?.Modal.getOrCreateInstance(localeModal).hide();
+                                } catch (error) {
+                                    showMessage(localeError, error.message || localeModal.dataset.invalidMap);
+                                }
+                            });
+
+                            syncServicesButton.addEventListener('click', async () => {
+                                clearMessage(servicesError);
+                                clearMessage(servicesSuccess);
+                                syncServicesButton.disabled = true;
+
+                                try {
+                                    const data = await fetchJson(syncServicesButton.dataset.servicesUrl, {
+                                        apiError: syncServicesButton.dataset.apiError,
+                                        apiKeyMissing: syncServicesButton.dataset.apiKeyMissing,
+                                    });
+                                    if (!Array.isArray(data.services) || !data.services.every((service) => service && typeof service.code === 'string' && service.code !== '' && (typeof service.name === 'string' || service.name === null) && (!Object.hasOwn(service, 'category') || (typeof service.category === 'string' && service.category.trim() !== '') || (service.category && typeof service.category === 'object' && !Array.isArray(service.category) && typeof service.category.code === 'string' && service.category.code.trim() !== '' && typeof service.category.name === 'string' && service.category.name.trim() !== '')) && (!Object.hasOwn(service, 'cost') || (typeof service.cost === 'number' && Number.isFinite(service.cost) && service.cost >= 0)) && Object.hasOwn(service, 'fields'))) {
+                                        throw new Error(syncServicesButton.dataset.apiError);
+                                    }
+
+                                    const servicesField = document.getElementById({{ form.services.vars.id|json_encode|raw }});
+                                    const services = parseObject(servicesField.value, syncServicesButton.dataset.invalidServices);
+                                    if (!validServices(services)) {
+                                        throw new Error(syncServicesButton.dataset.invalidServices);
+                                    }
+
+                                    let added = 0;
+                                    let refreshed = 0;
+                                    data.services.forEach((service) => {
+                                        const serviceName = typeof service.name === 'string' && service.name.trim() !== '' ? service.name : null;
+                                        const serviceCategory = (typeof service.category === 'string' && service.category.trim() !== '') || (service.category && typeof service.category === 'object' && !Array.isArray(service.category) && typeof service.category.code === 'string' && typeof service.category.name === 'string') ? service.category : null;
+                                        const hasServiceCost = typeof service.cost === 'number' && Number.isFinite(service.cost) && service.cost >= 0;
+                                        if (!Object.hasOwn(services, service.code)) {
+                                            Object.defineProperty(services, service.code, {
+                                                value: { enabled: true, target: null, ...(serviceCategory !== null ? { category: serviceCategory } : {}), ...(serviceName !== null ? { name: serviceName } : {}), fields: service.fields, ...(hasServiceCost ? { cost: service.cost } : {}) },
+                                                enumerable: true,
+                                                configurable: true,
+                                                writable: true,
+                                            });
+                                            added += 1;
+                                            return;
+                                        }
+
+                                        const configuredService = services[service.code];
+                                        if ((serviceCategory !== null && JSON.stringify(configuredService.category) !== JSON.stringify(serviceCategory)) || (serviceName !== null && configuredService.name !== serviceName) || !Object.hasOwn(configuredService, 'fields') || JSON.stringify(configuredService.fields) !== JSON.stringify(service.fields) || (hasServiceCost && configuredService.cost !== service.cost)) {
+                                            if (serviceCategory !== null) {
+                                                configuredService.category = serviceCategory;
+                                            }
+                                            if (serviceName !== null) {
+                                                configuredService.name = serviceName;
+                                            }
+                                            configuredService.fields = service.fields;
+                                            if (hasServiceCost) {
+                                                configuredService.cost = service.cost;
+                                            }
+                                            refreshed += 1;
+                                        }
+                                    });
+                                    if (added > 0 || refreshed > 0) {
+                                        servicesField.value = JSON.stringify(services, null, 2);
+                                        showMessage(servicesSuccess, syncServicesButton.dataset.servicesUpdated);
+                                    } else if (Object.keys(services).length === 0) {
+                                        showMessage(servicesSuccess, syncServicesButton.dataset.noServices);
+                                    } else {
+                                        showMessage(servicesSuccess, syncServicesButton.dataset.servicesUpToDate);
+                                    }
+                                } catch (error) {
+                                    showMessage(servicesError, error.message || syncServicesButton.dataset.apiError);
+                                } finally {
+                                    syncServicesButton.disabled = false;
+                                }
+                            });
+                        })();
+                    </script>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+{% endblock %}

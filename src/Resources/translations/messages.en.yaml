@@ -1,0 +1,96 @@
+gutenbr_config:
+    title: Gutenbr configurations
+    menu: Gutenbr configuration
+    create: Add configuration
+    create_title: Add Gutenbr configuration
+    update_title: Edit Gutenbr configuration
+    channel: Channel
+    channel_already_configured: This channel already has a Gutenbr configuration.
+    api_key: Gutenbr API key
+    api_key_help: Leave this field blank to keep the current key when editing.
+    api_key_configured: Configured
+    api_key_missing: Not configured
+    balance: Balance
+    credits: credits
+    balance_error: Balance error
+    balance_unavailable: Unavailable
+    default_writer_code: Default writer code (WR01)
+    locale_map: Locale mapping (JSON)
+    locale_map_help: JSON object mapping Sylius locales to Gutenbr language codes.
+    services: Services (JSON)
+    services_help: JSON object; each entry stores enabled, target, and cached Gutenbr service name and field definitions after updating services.
+    brand_source: Brand source (JSON)
+    brand_source_help: JSON object describing where to read the brand from.
+    auto_apply: Automatically apply generated content
+    enabled: Enabled
+    actions: Actions
+    yes: Yes
+    no: No
+    edit: Edit
+    delete: Delete
+    confirm_delete: Delete this Gutenbr configuration?
+    no_configurations: No Gutenbr configuration has been created yet.
+    cancel: Cancel
+    save: Save
+    add_locale: Add a locale
+    update_services: Update Gutenbr services
+    add_locale_title: Add a locale mapping
+    locale: Sylius locale
+    language: Gutenbr language
+    select_locale: Select a locale
+    select_language: Select a Gutenbr language
+    add: Add
+    api_error: Unable to retrieve Gutenbr data. Check the configuration and try again.
+    api_key_missing_error: Save a Gutenbr API key before using this action.
+    invalid_locale_map_json: The locale JSON must be a valid object with string values.
+    invalid_services_json: The services JSON must be a valid object with enabled (boolean) and target (string or null) for each service.
+    locale_already_configured: This locale is already configured and was not changed.
+    no_languages: No Gutenbr languages are available for this API key.
+    services_updated: Gutenbr services were updated and enabled. Review the JSON and save the configuration.
+    services_up_to_date: All Gutenbr services are already present and enabled. Review the JSON and save if needed.
+    no_services: No Gutenbr services are available for this API key.
+
+gutenbr_generation:
+    title: Gutenbr generations
+    menu: Gutenbr Generations
+    list: Generation list
+    show_title: Generation #%id%
+    all_statuses: All statuses
+    status_label: Status
+    created_at: Created at
+    generated_at: Generated at
+    applied_at: Applied at
+    channel: Channel
+    resource_type: Resource type
+    all_channels: All channels
+    service: Service
+    all_services: All services
+    channel_id: Channel ID
+    filter: Filter
+    reset_filters: Reset
+    resource_id: Resource ID
+    locale: Locale
+    lang: Language
+    service_code: Service code
+    writer_code: Writer code
+    cost: Cost
+    attempts: Attempts
+    job_id: Job ID
+    batch_id: Batch ID
+    actions: Actions
+    view: View
+    details: Generation details
+    back_to_list: Back to list
+    error_title: Error message
+    responses: Generated results
+    response_number: Response #%number%
+    input_payload: Input payload
+    raw_response: Raw API response
+    no_generations: No Gutenbr generation found.
+    status:
+        pending: Pending
+        generated: Generated
+        accepted: Accepted
+        applied: Applied
+        rejected: Rejected
+        failed: Failed

@@ -1,0 +1,5 @@
+sylius_gutenbr_admin:
+    resource: ../src/Controller/Admin/
+    type: attribute
+    prefix: /%sylius_admin.path_name%
+    name_prefix: sylius_admin_
