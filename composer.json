@@ -1,12 +1,12 @@
 {
-    "name": "tbreton/sylius-gutenbr-plugin",
+    "name": "livurstay/sylius-gutenbr-plugin",
     "type": "sylius-plugin",
     "description": "Sylius Plugin for Gutenbr / SEO",
     "keywords": ["sylius", "sylius-plugin", "symfony", "ecommerce"],
     "license": "MIT",
     "authors": [
         {
-            "name": "tbreton"
+            "name": "Thomas BRETON - LIVURSTAY"
         }
     ],
     "require": {
