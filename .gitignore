@@ -31,6 +31,9 @@
 #phpstorm
 .idea/
 
+#junie
+.junie/
+
 #docker
 /docker/
 compose.*.yml
